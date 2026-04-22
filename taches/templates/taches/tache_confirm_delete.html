@@ -1,0 +1,33 @@
+{% extends 'taches/base.html' %}
+{% block page_heading %}
+<h1 class="h5 mb-0 fw-bold text-danger">Confirmer la suppression</h1>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card app-card border-danger">
+            <div class="card-header bg-danger text-white py-2">
+                <span class="small">Action irréversible</span>
+            </div>
+            <div class="card-body">
+                <p class="lead fs-6">Voulez-vous vraiment supprimer cette tâche ?</p>
+                <div class="alert alert-warning mb-0">
+                    <strong>{{ tache.titre }}</strong>
+                    {% if tache.assigne %}<br>Assigné à : {{ tache.assigne }}{% endif %}
+                    {% if tache.date_echeance %}<br>Échéance : {{ tache.date_echeance|date:"d/m/Y" }}{% endif %}
+                </div>
+                <p class="text-danger mt-3 mb-0 small">Cette action est irréversible.</p>
+            </div>
+            <div class="card-footer">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between gap-2">
+                        <a href="{% url 'taches:detail' tache.pk %}" class="btn btn-outline-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

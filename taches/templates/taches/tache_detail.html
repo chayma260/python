@@ -1,0 +1,59 @@
+{% extends 'taches/base.html' %}
+{% block page_heading %}
+<h1 class="h5 mb-0 fw-bold text-dark">Détail de la tâche</h1>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card app-card">
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Titre</div>
+                    <div class="col-md-9">{{ tache.titre }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Assigné à</div>
+                    <div class="col-md-9">{{ tache.assigne|default:"Non renseigné" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Statut</div>
+                    <div class="col-md-9">{{ tache.get_statut_display }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Email</div>
+                    <div class="col-md-9">{{ tache.email|default:"Non renseigné" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Téléphone</div>
+                    <div class="col-md-9">{{ tache.telephone|default:"Non renseigné" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Date d’échéance</div>
+                    <div class="col-md-9">{% if tache.date_echeance %}{{ tache.date_echeance|date:"d/m/Y" }}{% else %}Non renseignée{% endif %}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Description</div>
+                    <div class="col-md-9">{{ tache.description|default:"—"|linebreaks }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Créée le</div>
+                    <div class="col-md-9">{{ tache.date_creation|date:"d/m/Y à H:i" }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Dernière modification</div>
+                    <div class="col-md-9">{{ tache.date_modification|date:"d/m/Y à H:i" }}</div>
+                </div>
+            </div>
+            <div class="card-footer bg-light border-top">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <a href="{% url 'taches:list' %}" class="btn btn-outline-secondary">← Liste</a>
+                    <div>
+                        <a href="{% url 'taches:edit' tache.pk %}" class="btn btn-outline-secondary">Modifier</a>
+                        <a href="{% url 'taches:delete' tache.pk %}" class="btn btn-outline-danger">Supprimer</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

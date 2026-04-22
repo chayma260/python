@@ -1,0 +1,123 @@
+{% extends 'taches/base.html' %}
+{% block page_heading %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h1 class="h5 mb-0 fw-bold text-dark">Liste des tâches</h1>
+        <p class="text-muted small mb-0 mt-1">Recherchez, triez et gérez vos tâches.</p>
+    </div>
+    <a href="{% url 'taches:add' %}" class="btn btn-app-success btn-sm px-3"><i class="bi bi-plus-lg me-1"></i>Nouvelle tâche</a>
+</div>
+{% endblock %}
+{% block content %}
+<div class="app-banner mb-4">
+    <img
+        src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=1400&q=80"
+        alt="Tableau de suivi des taches"
+        class="app-banner-image"
+    >
+    <div class="app-banner-overlay">
+        <h2 class="h6 mb-1 fw-bold">Suivi intelligent des taches</h2>
+        <p class="mb-0 small">Gere ton planning avec une vue claire et rapide.</p>
+    </div>
+</div>
+<div class="row">
+    <div class="col">
+        <div class="card app-card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-10">
+                        <label class="form-label small text-muted mb-1">Recherche</label>
+                        <input type="text" name="search" class="form-control" placeholder="Titre, assigné, email, téléphone…" value="{{ search_query }}">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-app-primary w-100"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if taches %}
+        <div class="app-table-wrap">
+            <div class="table-responsive">
+                <table class="table app-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Titre</th>
+                        <th>Assigné à</th>
+                        <th>Statut</th>
+                        <th>Échéance</th>
+                        <th>Créée le</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for tache in taches %}
+                    <tr>
+                        <td class="fw-medium">{{ tache.titre }}</td>
+                        <td class="text-secondary">{{ tache.assigne|default:"—" }}</td>
+                        <td>
+                            {% if tache.statut == 'termine' %}
+                            <span class="badge badge-statut bg-success-subtle text-success-emphasis border border-success-subtle">{{ tache.get_statut_display }}</span>
+                            {% elif tache.statut == 'en_cours' %}
+                            <span class="badge badge-statut bg-primary-subtle text-primary-emphasis border border-primary-subtle">{{ tache.get_statut_display }}</span>
+                            {% else %}
+                            <span class="badge badge-statut bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">{{ tache.get_statut_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-secondary">{% if tache.date_echeance %}{{ tache.date_echeance|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+                        <td class="text-secondary small">{{ tache.date_creation|date:"d/m/Y H:i" }}</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{% url 'taches:detail' tache.pk %}" class="btn btn-outline-primary btn-action" title="Voir"><i class="bi bi-eye me-1"></i>Voir</a>
+                            <a href="{% url 'taches:edit' tache.pk %}" class="btn btn-outline-secondary btn-action" title="Modifier"><i class="bi bi-pencil-square me-1"></i>Modifier</a>
+                            <a href="{% url 'taches:delete' tache.pk %}" class="btn btn-outline-danger btn-action" title="Supprimer"><i class="bi bi-trash me-1"></i>Suppr.</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if is_paginated %}
+        <nav aria-label="Pagination" class="mt-4">
+            <ul class="pagination justify-content-center flex-wrap gap-1 mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link border" href="?page=1{% if search_query %}&search={{ search_query|urlencode }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">&laquo; Premier</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link border" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">Précédent</a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link border">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link border" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">Suivant</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link border" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query|urlencode }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">Dernier &raquo;</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="app-card p-4 text-center border">
+            <p class="text-muted mb-3">
+            {% if search_query %}
+            Aucune tâche ne correspond à votre recherche.
+            <a href="{% url 'taches:list' %}">Voir toutes les tâches</a>
+            {% else %}
+            Aucune tâche pour le moment.
+            {% endif %}
+            </p>
+            {% if not search_query %}
+            <a href="{% url 'taches:add' %}" class="btn btn-app-primary"><i class="bi bi-plus-lg me-1"></i>Créer une tâche</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

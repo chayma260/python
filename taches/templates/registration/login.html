@@ -1,0 +1,39 @@
+{% extends 'taches/base.html' %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card app-auth-card">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">{{ SITE_BRAND }}</h1>
+                <form method="post" action="{% url 'taches:login' %}">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger border-0 small mb-3">
+                        {% for err in form.non_field_errors %}
+                        <div>{{ err }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold small">{{ form.username.label }}</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-4">
+                        <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold small">{{ form.password.label }}</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors }}</div>{% endif %}
+                    </div>
+                    <input type="hidden" name="next" value="{{ next }}">
+                    <button type="submit" class="btn btn-app-primary w-100 py-2">Se connecter</button>
+                </form>
+                <p class="mt-4 mb-0 text-center small text-muted">
+                    Pas encore de compte ?
+                    <a href="{% url 'taches:register' %}" class="fw-semibold text-decoration-none">Créer un compte</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

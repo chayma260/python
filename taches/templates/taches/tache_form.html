@@ -1,0 +1,62 @@
+{% extends 'taches/base.html' %}
+{% block page_heading %}
+<h1 class="h5 mb-0 fw-bold text-dark">
+    {% if form.instance.pk %}Modifier la tâche{% else %}Nouvelle tâche{% endif %}
+</h1>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card app-card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.titre.id_for_label }}" class="form-label">Titre <span class="text-danger">*</span></label>
+                        {{ form.titre }}
+                        {% if form.titre.errors %}<div class="text-danger small">{{ form.titre.errors }}</div>{% endif %}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.assigne.id_for_label }}" class="form-label">Assigné à</label>
+                            {{ form.assigne }}
+                            {% if form.assigne.errors %}<div class="text-danger small">{{ form.assigne.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.statut.id_for_label }}" class="form-label">Statut</label>
+                            {{ form.statut }}
+                            {% if form.statut.errors %}<div class="text-danger small">{{ form.statut.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.telephone.id_for_label }}" class="form-label">Téléphone</label>
+                            {{ form.telephone }}
+                            {% if form.telephone.errors %}<div class="text-danger small">{{ form.telephone.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.date_echeance.id_for_label }}" class="form-label">Date d’échéance</label>
+                        {{ form.date_echeance }}
+                        {% if form.date_echeance.errors %}<div class="text-danger small">{{ form.date_echeance.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">Description / notes</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<div class="text-danger small">{{ form.description.errors }}</div>{% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between gap-2 pt-2">
+                        <a href="{% url 'taches:list' %}" class="btn btn-outline-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-app-primary px-4">{% if form.instance.pk %}Enregistrer{% else %}Ajouter{% endif %}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

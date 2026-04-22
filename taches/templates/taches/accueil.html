@@ -1,0 +1,104 @@
+{% extends 'taches/base.html' %}
+{% block title %}Accueil{% endblock %}
+{% block page_heading %}
+<div>
+    <h1 class="h4 mb-1 fw-bold text-dark">Bienvenue{% if user.first_name %}, {{ user.first_name }}{% endif %} !</h1>
+    <p class="text-muted small mb-0">Voici à quoi sert <strong>{{ SITE_BRAND }}</strong>.</p>
+</div>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="app-hero mb-4">
+            <img
+                src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?auto=format&fit=crop&w=1200&q=80"
+                alt="Espace de travail organise"
+                class="app-hero-image"
+            >
+            <div class="app-hero-overlay">
+                <p class="mb-1 small text-uppercase fw-semibold">Productivite</p>
+                <h2 class="h5 fw-bold mb-0">Organise tes objectifs avec style</h2>
+            </div>
+        </div>
+        <div class="card app-card border-0 shadow-sm h-100">
+            <div class="card-body p-4 p-lg-5">
+                <h2 class="h5 fw-bold mb-3">À propos de ce site</h2>
+                <p class="text-secondary mb-3">
+                    <strong>{{ SITE_BRAND }}</strong> est une application web de <strong>gestion de tâches</strong>.
+                    Elle vous permet d’organiser votre travail ou vos projets : créer des tâches, suivre leur statut
+                    (à faire, en cours, terminé), fixer des échéances et retrouver facilement l’information grâce à la recherche et au tri.
+                </p>
+                <p class="text-secondary mb-3">
+                    Vous disposez aussi d’un <strong>profil</strong> pour mettre à jour vos coordonnées et de votre
+                    <strong>mot de passe</strong>, ainsi que d’un <strong>historique</strong> qui enregistre vos principales actions sur l’application.
+                </p>
+                <p class="text-secondary mb-0">
+                    L’interface est pensée pour être simple et lisible, sur ordinateur comme sur tablette ou téléphone.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card app-card border-0 shadow-sm mb-3 overflow-hidden">
+            <img
+                src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80"
+                alt="Planification des taches"
+                class="app-side-image"
+            >
+        </div>
+        <div class="card app-card border-0 shadow-sm mb-3">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Fonctionnalités</h2>
+                <ul class="list-unstyled mb-0 small text-secondary">
+                    <li class="mb-2"><span class="text-primary me-2">●</span> Liste des tâches avec recherche et tri</li>
+                    <li class="mb-2"><span class="text-primary me-2">●</span> Création, modification et suppression de tâches</li>
+                    <li class="mb-2"><span class="text-primary me-2">●</span> Statuts et dates d’échéance</li>
+                    <li class="mb-2"><span class="text-primary me-2">●</span> Profil et sécurité du compte</li>
+                    <li><span class="text-primary me-2">●</span> Journal d’activité (historique)</li>
+                </ul>
+            </div>
+        </div>
+        <div class="d-grid gap-2">
+            <a href="{% url 'taches:list' %}" class="btn btn-app-primary btn-lg py-3"><i class="bi bi-list-task me-1"></i>Accéder à mes tâches</a>
+            <a href="{% url 'taches:add' %}" class="btn btn-outline-primary"><i class="bi bi-plus-square me-1"></i>Créer une nouvelle tâche</a>
+        </div>
+        <div class="card app-card border-0 shadow-sm mt-3">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-journal-text me-2"></i>Mes notes rapides</h2>
+                <form method="post" class="mb-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_note">
+                    {{ note_form.contenu }}
+                    {% if note_form.contenu.errors %}
+                    <div class="text-danger small mt-1">{{ note_form.contenu.errors }}</div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-app-success btn-sm mt-2">
+                        <i class="bi bi-save me-1"></i>Enregistrer la note
+                    </button>
+                </form>
+
+                {% if notes %}
+                <div class="d-flex flex-column gap-2">
+                    {% for note in notes %}
+                    <div class="note-item">
+                        <p class="mb-1 small">{{ note.contenu }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">{{ note.date_creation|date:"d/m/Y H:i" }}</small>
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_note">
+                                <input type="hidden" name="note_id" value="{{ note.id }}">
+                                <button type="submit" class="btn btn-link btn-sm text-danger p-0">Supprimer</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0">Aucune note pour le moment.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
